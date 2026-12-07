@@ -5,7 +5,7 @@ export type Lang = "en" | "ar";
 const en = {
   brand: "Swimming Club", langOther: "العربية", back: "Back",
   kicker: "Swim classes for kids aged 3–16",
-  heroTitle: "Sign your child up in a minute",
+  heroTitle: "Swim Club Season‑2", // non-breaking hyphen keeps "Season-2" together
   heroSub: "Pick a season, a time and a group for each child, then pay online. No phone call needed.",
   heroCta: "Choose a season", heroReward: "2 kids 10% off · 3+ kids 15% off",
   seasons: "Seasons", seasonsSub: "Tap a season to start",
@@ -71,7 +71,7 @@ export type Key = keyof typeof en;
 const ar: Record<Key, string> = {
   brand: "نادي السباحة", langOther: "English", back: "رجوع",
   kicker: "دروس سباحة للأطفال من 3 إلى 16 سنة",
-  heroTitle: "سجّل طفلك في دقيقة واحدة",
+  heroTitle: "نادي السباحة - الموسم 2",
   heroSub: "اختر الموسم والوقت والمجموعة لكل طفل، ثم ادفع أونلاين. بدون مكالمات.",
   heroCta: "اختر موسماً", heroReward: "طفلان خصم 10٪ · 3 أطفال أو أكثر 15٪",
   seasons: "المواسم", seasonsSub: "اضغط على موسم للبدء",
