@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GROUPS, KID_COLORS, MAX_KIDS, PRICE, SHIFTS, SPOTS, groupFor, periodFull, type ShiftId } from "@/lib/data";
+import { saveBooking } from "@/lib/supabase";
 import { blankKid, useClub, type Kid } from "./App";
 import { AlertIcon, Arrow, Back, Calendar, Check, Chevron, Gift, Lock } from "./Icons";
 
@@ -363,6 +364,7 @@ export function KidsScreen() {
 /* ---------------- Step 4 — Review + pay ---------------- */
 
 const DECLINE_CARD = "4000000000000002";
+const newRef = () => "SWC-" + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 
 export function PayScreen() {
   const { t, S, update, announce, remember, setRemember, season: s, period: pr, shift: sh, price: p, money, fRange, fTime } = useClub();
@@ -372,7 +374,7 @@ export function PayScreen() {
   const [card, setCard] = useState({ no: "", exp: "", cvc: "" });
   const [bad, setBad] = useState<Record<string, boolean>>({});
   const [paying, setPaying] = useState(false);
-  const [payError, setPayError] = useState(false);
+  const [payError, setPayError] = useState<"declined" | "saveFail" | null>(null);
   if (!ok || !s || !pr || !sh) return null;
 
   const isCard = S.method === "card";
@@ -394,15 +396,28 @@ export function PayScreen() {
     return true;
   };
 
-  const doPay = () => {
+  const doPay = async () => {
     if (paying || !validate()) return;
-    setPaying(true); setPayError(false);
-    setTimeout(() => {
-      setPaying(false);
-      if (isCard && card.no.replace(/\D/g, "") === DECLINE_CARD) { setPayError(true); announce(t("declined")); return; }
-      update({ booking: { ref: "SWC-" + Math.random().toString(36).slice(2, 7).toUpperCase(), total: p.total, pct: p.pct, phone: S.parent.phone } });
-      router.push("/done");
-    }, 1600);
+    setPaying(true); setPayError(null);
+    await new Promise((r) => setTimeout(r, 1600)); // simulated payment
+    if (isCard && card.no.replace(/\D/g, "") === DECLINE_CARD) { setPaying(false); setPayError("declined"); announce(t("declined")); return; }
+
+    // Save to Supabase. A fresh ref per attempt also covers the rare duplicate-ref case.
+    let ref = "";
+    let saved = false;
+    for (let i = 0; i < 3 && !saved; i++) {
+      ref = newRef();
+      saved = await saveBooking({
+        ref, season: s.id, period: pr.id, shift: sh.id,
+        kids: S.kids.map((k) => ({ name: k.name.trim(), age: k.age, group: k.group })),
+        parent_name: S.parent.name.trim(), parent_phone: S.parent.phone.trim(),
+        method: S.method, discount_pct: p.pct, total: p.total, lang: S.lang,
+      });
+    }
+    setPaying(false);
+    if (!saved) { setPayError("saveFail"); announce(t("saveFail")); return; }
+    update({ booking: { ref, total: p.total, pct: p.pct, phone: S.parent.phone } });
+    router.push("/done");
   };
 
   const kidsList = S.kids.map((k) => `${k.name} (${k.age}) · ${t("g_" + k.group)}`);
@@ -437,7 +452,7 @@ export function PayScreen() {
         <section>
           <h1 tabIndex={-1}>{t("payT")}</h1>
           <p className="lead">{t("payLead")}</p>
-          {payError && <div className="alert" role="alert"><AlertIcon /><span>{t("declined")}</span></div>}
+          {payError && <div className="alert" role="alert"><AlertIcon /><span>{t(payError)}</span></div>}
 
           <div className="card pad sum mobile-only" style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
@@ -470,7 +485,7 @@ export function PayScreen() {
             <div className="methods" role="group">
               {(["knet", "card"] as const).map((m) => (
                 <button key={m} type="button" className="chip" aria-pressed={S.method === m} style={{ justifyContent: "center" }}
-                  onClick={() => { update({ method: m }); setPayError(false); }}>
+                  onClick={() => { update({ method: m }); setPayError(null); }}>
                   {t(m === "knet" ? "knet" : "cardM")}
                 </button>
               ))}
