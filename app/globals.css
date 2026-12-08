@@ -323,3 +323,31 @@ dialog.drawer{margin:auto 0 0;width:100%}
 .switch[aria-checked=true]::after{inset-inline-start:23px}
 .switch:focus-visible{outline:3px solid var(--pool-tint);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Admin ---------- */
+.admin{padding:var(--s6) 0 var(--s8)}
+.admin h1{margin:0 0 var(--s4)}
+.admin .lead{color:var(--muted)}
+.admin code{font-size:.9em;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:6px}
+.admin .pad{padding:var(--s5)}
+.admin-signin{max-width:420px;margin:0 auto}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
+.admin-top h1{margin:0}
+.admin-who{display:flex;align-items:center;gap:var(--s2);color:var(--muted);font-size:14px}
+.admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s4)}
+.admin-stats small{display:block;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.admin-stats b{font-size:24px}
+.admin-tools{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end;margin-bottom:var(--s4)}
+.admin-tools .grow{flex:1 1 200px}
+.admin-tools .btn{min-height:50px}
+.admin-tools select{height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font-size:16px;min-width:200px}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:15px}
+.admin-table th{text-align:start;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.admin-table td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--line);vertical-align:top}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-table small{color:var(--muted)}
+.admin-table .ref{font-size:14px;padding:3px 8px;margin:0}
+.admin-table .num{text-align:end}
+.admin-table .nowrap{white-space:nowrap}
+@media (max-width:640px){.admin-stats{grid-template-columns:1fr}.admin-stats b{font-size:20px}}
